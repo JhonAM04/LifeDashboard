@@ -1,0 +1,13 @@
+# Secretos y entorno
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Si el backend es .NET / C#
+bin/
+obj/
+*.user
+*.suo

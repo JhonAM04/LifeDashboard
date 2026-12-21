@@ -1,0 +1,16 @@
+# OS y editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.sw?
+
+# Secretos globales
+.env
+.env.*.local
+*.pem
+*.key
+.env
+.env.*
+!.env.example

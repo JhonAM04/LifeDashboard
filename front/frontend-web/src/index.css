@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+@theme {
+  --animate-orb-a: orb-a 20s ease-in-out infinite;
+  --animate-orb-b: orb-b 26s ease-in-out infinite;
+  --animate-orb-c: orb-c 23s ease-in-out infinite;
+  --animate-glass-float: glass-float 7s ease-in-out infinite;
+  --animate-rise: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-island: island-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-menu: menu-in 0.18s ease-out both;
+  --animate-shimmer: shimmer 2.6s ease-in-out infinite;
+  --animate-fade: fade-in 0.2s ease-out both;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes shimmer {
+    from { transform: translateX(-120%); }
+    to { transform: translateX(380%); }
+  }
+
+  @keyframes island-in {
+    from { opacity: 0; transform: translateY(-28px) scale(0.85); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes menu-in {
+    from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes orb-a {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(18vw, 12vh) scale(1.15); }
+    66% { transform: translate(6vw, 28vh) scale(0.9); }
+  }
+  @keyframes orb-b {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    40% { transform: translate(-22vw, -10vh) scale(1.2); }
+    70% { transform: translate(-8vw, 14vh) scale(0.95); }
+  }
+  @keyframes orb-c {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    30% { transform: translate(-14vw, -20vh) scale(0.9); }
+    65% { transform: translate(12vw, -8vh) scale(1.2); }
+  }
+  @keyframes glass-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* Evita que Chrome pinte de blanco los inputs autocompletados sobre el vidrio */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* Slider de porcentaje: --pct (relleno) y --range-color los define el componente */
+.glass-range {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+  background: linear-gradient(90deg, var(--range-color) var(--pct), rgb(255 255 255 / 0.16) var(--pct));
+}
+.glass-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 4px solid var(--range-color);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.45);
+  transition: transform 0.15s ease;
+}
+.glass-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 4px solid var(--range-color);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.45);
+}
+.glass-range:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+.glass-range:focus-visible {
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.25);
+}
+
+/* Fondos del catálogo de apariencia: BackgroundScene pone --dx, --dy, --sc y --dur en cada orbe y este recorrido hace el resto */
+.orb-drift {
+  animation: orb-drift var(--dur) ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Capas que se repiten (estrellas, olas, cascada): recorren una distancia en línea recta y vuelven a empezar sin que se note */
+.layer-drift {
+  animation: layer-drift var(--dur) linear infinite;
+  will-change: transform;
+}
+@keyframes layer-drift {
+  from { transform: translate(0, 0); }
+  to { transform: translate(var(--dx), var(--dy)); }
+}
+/* Rayos de sol: una vuelta completa */
+.layer-spin {
+  animation: layer-spin var(--dur) linear infinite;
+  will-change: transform;
+}
+@keyframes layer-spin {
+  to { transform: rotate(360deg); }
+}
+/* Parpadeo de las estrellas (junto con su recorrido) */
+.layer-twinkle {
+  animation: layer-twinkle var(--twinkle) ease-in-out infinite alternate;
+}
+.layer-drift.layer-twinkle {
+  animation: layer-drift var(--dur) linear infinite, layer-twinkle var(--twinkle) ease-in-out infinite alternate;
+}
+@keyframes layer-twinkle {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+@keyframes orb-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(var(--dx), var(--dy)) scale(var(--sc)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb-drift,
+  .layer-drift,
+  .layer-spin,
+  .layer-twinkle,
+  .layer-drift.layer-twinkle { animation: none; }
+}
+
+/* Modo rendimiento (Ajustes → Apariencia): sin animaciones y sin desenfoque en las superficies de vidrio. En lugar del desenfoque
+   se oscurece un poco el vidrio para que el texto siga leyéndose sobre cualquier fondo. */
+html[data-perf="on"] *,
+html[data-perf="on"] *::before,
+html[data-perf="on"] *::after {
+  animation: none !important;
+}
+html[data-perf="on"] [class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-image: linear-gradient(rgb(2 6 23 / 0.4), rgb(2 6 23 / 0.4));
+}

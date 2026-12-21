@@ -1,0 +1,61 @@
+@lifeDashboard_HostAddress = http://localhost:5259
+@registrationEmail = tu-correo@example.com
+@registrationPassword = CambiaEstaClave123!
+@verificationCode = 000000
+
+# Desde Back/lifeDashboard: dotnet run
+# La migración AddEmailVerification crea la tabla y mantiene activas las cuentas anteriores.
+# En otro entorno: dotnet ef database update --project Back/lifeDashboard
+# SMTP: Smtp:Host, Port, SenderEmail, Username, Password (587 STARTTLS o 465 TLS).
+# Gmail requiere una contraseña de aplicación. También se pueden usar variables Smtp__Password, etc.
+# Integración HTTP + PostgreSQL con correo simulado (crea y elimina una base auth_checks_*):
+# dotnet run --project Back/lifeDashboard.AuthChecks
+# Verificar conexión SMTP sin enviar mensajes:
+# dotnet run --project Back/lifeDashboard.AuthChecks -- --check-smtp
+
+### 1. Registrar: guarda una cuenta pendiente y envía el código; todavía NO devuelve tokens.
+# Respuesta 200: { message, email, requiresEmailVerification: true, expiresAt, resendAfterSeconds: 60 }
+# Contraseña: mínimo 8 caracteres y máximo 72 bytes UTF-8. Nombre obligatorio.
+# Si SMTP falla: 503, y no queda creada una cuenta nueva que bloquee el siguiente intento.
+POST {{lifeDashboard_HostAddress}}/api/Auth/register
+Content-Type: application/json
+
+{
+  "email": "{{registrationEmail}}",
+  "password": "{{registrationPassword}}",
+  "fullName": "Usuario de prueba"
+}
+
+### 2. Confirmar el código recibido (cambiar verificationCode arriba).
+# Expira en 10 minutos; se permiten 5 intentos incorrectos por código.
+# Respuesta 200: { token, email, fullName, refreshToken, expiresAt }
+# El cliente guarda la sesión de ESTA respuesta y continúa a la pantalla principal.
+# Código inválido, vencido, bloqueado o usado: 400.
+POST {{lifeDashboard_HostAddress}}/api/Auth/verify-code
+Content-Type: application/json
+
+{
+  "email": "{{registrationEmail}}",
+  "code": "{{verificationCode}}"
+}
+
+### 3. Reenviar si hace falta: esperar 60 segundos desde el envío anterior.
+# 200 invalida el código anterior y reinicia los intentos. 429 incluye Retry-After y resendAfterSeconds.
+# Solo para cuentas pendientes. Un fallo SMTP conserva el código anterior.
+POST {{lifeDashboard_HostAddress}}/api/Auth/send-code
+Content-Type: application/json
+
+{
+  "email": "{{registrationEmail}}"
+}
+
+### 4. Iniciar sesión después de verificar.
+# Antes de verificar: 403 con requiresEmailVerification: true (mostrar pantalla de código y permitir reenvío).
+# Credenciales incorrectas: 401. Después de verificar: 200 con la sesión.
+POST {{lifeDashboard_HostAddress}}/api/Auth/login
+Content-Type: application/json
+
+{
+  "email": "{{registrationEmail}}",
+  "password": "{{registrationPassword}}"
+}

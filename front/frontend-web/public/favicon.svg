@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Life Dashboard</title>
+  <defs>
+    <radialGradient id="violet" cx="0.15" cy="0.1" r="0.85">
+      <stop offset="0" stop-color="#7c3aed" stop-opacity="0.9" />
+      <stop offset="1" stop-color="#7c3aed" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="cyan" cx="0.95" cy="0.95" r="0.8">
+      <stop offset="0" stop-color="#06b6d4" stop-opacity="0.75" />
+      <stop offset="1" stop-color="#06b6d4" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="bar1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a78bfa" />
+      <stop offset="1" stop-color="#6d28d9" />
+    </linearGradient>
+    <linearGradient id="bar2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e879f9" />
+      <stop offset="1" stop-color="#c026d3" />
+    </linearGradient>
+    <linearGradient id="bar3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#67e8f9" />
+      <stop offset="1" stop-color="#0891b2" />
+    </linearGradient>
+    <clipPath id="tile"><rect width="64" height="64" rx="14" /></clipPath>
+  </defs>
+
+  <g clip-path="url(#tile)">
+    <rect width="64" height="64" fill="#020617" />
+    <rect width="64" height="64" fill="url(#violet)" />
+    <rect width="64" height="64" fill="url(#cyan)" />
+  </g>
+
+  <rect x="9" y="34" width="12" height="20" rx="6" fill="url(#bar1)" />
+  <rect x="26" y="22" width="12" height="32" rx="6" fill="url(#bar2)" />
+  <rect x="43" y="10" width="12" height="44" rx="6" fill="url(#bar3)" />
+</svg>

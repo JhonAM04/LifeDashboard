@@ -1,0 +1,29 @@
+# Lo que NO entra a la imagen ni al contexto de construcción.
+
+# Resultados de compilación (se generan dentro de la imagen)
+**/bin/
+**/obj/
+
+# Datos de usuarios: las fotos de perfil viven en wwwroot/uploads y no deben quedar dentro de la imagen
+wwwroot/uploads/
+
+# Secretos: appsettings*.json trae las contraseñas (base de datos, SMTP) y el secreto del JWT.
+# Se entregan como variables de entorno al ejecutar el contenedor (ver el Dockerfile).
+# Si algún día quieres llevarlos dentro de la imagen, quita estas dos líneas, pero entonces no la subas a ningún registro.
+appsettings.json
+appsettings.*.json
+# El .env también trae contraseñas: solo se usa al ejecutar (docker run --env-file .env), nunca dentro de la imagen.
+.env
+.env.*
+
+# Herramientas y archivos que la imagen no necesita
+.git/
+.gitignore
+.vs/
+.vscode/
+.idea/
+*.user
+Dockerfile*
+.dockerignore
+lifeDashboard.http
+*.md
